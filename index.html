@@ -627,18 +627,22 @@ section { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
    Tijdelijk: verdwijnt vanzelf na 27 december, zie het script onderaan. */
 .kerst-overlay { position:fixed; inset:0; z-index:10001; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(28,26,20,0.74); overscroll-behavior:contain; }
 .kerst-overlay.visible { display:flex; }
-.kerst-dialog { position:relative; display:flex; flex-direction:column; width:min(430px,100%); max-height:calc(100dvh - 40px); overflow:hidden; background:var(--bg); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:0 12px 44px rgba(28,26,20,0.3); animation:kerst-in .22s ease-out both; }
+.kerst-dialog { position:relative; display:flex; flex-direction:column; width:min(430px,100%); max-height:100%; overflow:hidden; background:var(--bg); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:0 12px 44px rgba(28,26,20,0.3); animation:kerst-in .22s ease-out both; }
 .kerst-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
 @keyframes kerst-in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
 .kerst-img { display:block; width:100%; height:auto; border-radius:calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0; }
-.kerst-close { position:absolute; top:12px; right:12px; width:36px; height:36px; display:grid; place-items:center; padding:0; background:var(--bg); border:1px solid var(--line); border-radius:50%; color:var(--ink-2); cursor:pointer; transition:color .15s, border-color .15s; }
-.kerst-close:hover { color:var(--ink); border-color:var(--ink-3); }
-.kerst-close svg { width:15px; height:15px; display:block; }
+.kerst-close { position:absolute; top:10px; right:10px; z-index:3; width:42px; height:42px; display:grid; place-items:center; padding:0; background:var(--ink); border:2px solid var(--bg); border-radius:50%; color:#fff; cursor:pointer; box-shadow:0 2px 10px rgba(28,26,20,.35); transition:background .15s, transform .15s; }
+.kerst-close:hover { background:var(--brand); }
+.kerst-close:active { transform:scale(.94); }
+.kerst-close:focus-visible { outline:3px solid var(--brand); outline-offset:2px; }
+.kerst-close svg { width:19px; height:19px; display:block; }
 .kerst-body { flex:0 0 auto; padding:18px 22px 22px; border-top:1px solid var(--line); background:var(--bg); }
 .kerst-body h2 { font-family:var(--serif); font-weight:400; font-size:25px; line-height:1.15; margin:0 0 4px; }
 .kerst-meta { font-size:13px; color:var(--ink-2); margin:0 0 16px; }
 .kerst-price { color:var(--brand); font-weight:600; }
 .kerst-body .btn { width:100%; justify-content:center; }
+.kerst-sluit-tekst { display:block; width:100%; margin-top:10px; padding:8px; background:none; border:none; font-family:var(--sans); font-size:13px; color:var(--ink-3); text-decoration:underline; cursor:pointer; }
+.kerst-sluit-tekst:hover { color:var(--ink); }
 @media (max-width:420px) {
   .kerst-overlay { padding:12px; }
   .kerst-body { padding:16px 18px 18px; }
@@ -670,6 +674,7 @@ section { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
       <h2 id="kerst-titel" data-i18n="kerst.title">Kerstbrunch</h2>
       <p class="kerst-meta"><span data-i18n="kerst.when">26 en 27 december</span> · <span class="kerst-price">&euro;34,90 <span data-i18n="kerst.pp">p.p.</span></span></p>
       <a class="btn btn-primary" href="mailto:info@aromalunchroom.com?subject=Reservering%20kerstbrunch" data-i18n="kerst.cta">Mail om te reserveren &rarr;</a>
+      <button class="kerst-sluit-tekst" id="kerst-sluit-tekst" type="button" data-i18n="kerst.close">Sluiten</button>
     </div>
   </div>
 </div>
@@ -1498,6 +1503,7 @@ if (window.innerWidth <= 720) {
   }
 
   document.getElementById('kerst-close').addEventListener('click', sluit);
+  document.getElementById('kerst-sluit-tekst').addEventListener('click', sluit);
   popup.addEventListener('click', function(e) { if (e.target === popup) sluit(); });
   // De reserveer-link sluit het venster ook, anders blijft het open achter het mailprogramma
   popup.querySelector('.kerst-body .btn').addEventListener('click', sluit);
