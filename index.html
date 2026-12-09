@@ -623,11 +623,53 @@ section { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
   .menu-tab-content { grid-template-columns:1fr; gap:32px; }
 }
 
+/* -------- KERSTBRUNCH POP-UP --------
+   Tijdelijk: verdwijnt vanzelf na 27 december, zie het script onderaan. */
+.kerst-overlay { position:fixed; inset:0; z-index:10001; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(28,26,20,0.74); overscroll-behavior:contain; }
+.kerst-overlay.visible { display:flex; }
+.kerst-dialog { position:relative; width:min(430px,100%); max-height:calc(100dvh - 40px); overflow-y:auto; background:var(--bg); border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:0 12px 44px rgba(28,26,20,0.3); animation:kerst-in .22s ease-out both; }
+@keyframes kerst-in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+.kerst-img { display:block; width:100%; height:auto; border-radius:calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0; }
+.kerst-close { position:absolute; top:12px; right:12px; width:36px; height:36px; display:grid; place-items:center; padding:0; background:var(--bg); border:1px solid var(--line); border-radius:50%; color:var(--ink-2); cursor:pointer; transition:color .15s, border-color .15s; }
+.kerst-close:hover { color:var(--ink); border-color:var(--ink-3); }
+.kerst-close svg { width:15px; height:15px; display:block; }
+.kerst-body { padding:18px 22px 22px; border-top:1px solid var(--line); }
+.kerst-body h2 { font-family:var(--serif); font-weight:400; font-size:25px; line-height:1.15; margin:0 0 4px; }
+.kerst-meta { font-size:13px; color:var(--ink-2); margin:0 0 16px; }
+.kerst-price { color:var(--brand); font-weight:600; }
+.kerst-body .btn { width:100%; justify-content:center; }
+@media (max-width:420px) {
+  .kerst-overlay { padding:12px; }
+  .kerst-body { padding:16px 18px 18px; }
+  .kerst-body h2 { font-size:22px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .kerst-dialog { animation:none; }
+}
 </style>
 <meta name="theme-color" content="#3f7d38" />
 <link rel="stylesheet" href="project/assets/site.css" />
 </head>
 <body>
+
+<!-- KERSTBRUNCH POP-UP: staat vooraan in de body zodat hij als eerste in de leesvolgorde zit -->
+<div class="kerst-overlay" id="kerst-popup" role="dialog" aria-modal="true" aria-labelledby="kerst-titel" hidden>
+  <div class="kerst-dialog">
+    <button class="kerst-close" id="kerst-close" type="button" aria-label="Sluiten">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <picture>
+      <source srcset="project/uploads/kerstbrunch-menu.webp" type="image/webp">
+      <img class="kerst-img" src="project/uploads/kerstbrunch-menu.jpg" width="1000" height="1414"
+           alt="Kerstbrunch op 26 en 27 december. Onbeperkt thee en jus d&#39;orange, huisgemaakte romige pompoensoep met groenten, bladerdeeg met feta kaas, bladerdeeg met spinazie, chocoladecroissant, Griekse salade, authentiek Grieks yoghurt met granola, honing en bosvruchten, brood en belegde broodjes, borrelplank met Griekse kazen en internationale vleeswaren, Griekse kerstkoekjes en tsoureki met vijgenjam. 34,90 euro per persoon.">
+    </picture>
+    <div class="kerst-body">
+      <h2 id="kerst-titel" data-i18n="kerst.title">Kerstbrunch</h2>
+      <p class="kerst-meta"><span data-i18n="kerst.when">26 en 27 december</span> · <span class="kerst-price">&euro;34,90 <span data-i18n="kerst.pp">p.p.</span></span></p>
+      <a class="btn btn-primary" href="mailto:info@aromalunchroom.com?subject=Reservering%20kerstbrunch" data-i18n="kerst.cta">Mail om te reserveren &rarr;</a>
+    </div>
+  </div>
+</div>
 
 <!-- NAV -->
 <header class="nav" id="nav">
@@ -1369,8 +1411,16 @@ if (window.innerWidth <= 720) {
 (function() {
   var KEY = 'aroma_cookie_consent';
   var banner = document.getElementById('cookie-banner');
+  function toon() { banner.classList.add('visible'); }
   if (!localStorage.getItem(KEY)) {
-    setTimeout(function() { banner.classList.add('visible'); }, 600);
+    var kerst = document.getElementById('kerst-popup');
+    if (kerst) {
+      // Eerst de kerst-popup, daarna pas de cookiemelding
+      document.addEventListener('aroma-kerst-gesloten', function() { setTimeout(toon, 350); });
+      setTimeout(function() { if (!kerst.classList.contains('visible')) toon(); }, 1100);
+    } else {
+      setTimeout(toon, 600);
+    }
   }
   function dismiss(val) {
     localStorage.setItem(KEY, val);
@@ -1398,6 +1448,61 @@ if (window.innerWidth <= 720) {
   });
 })();
 </script>
+<script>
+// Kerstbrunch pop-up. Toont zich een keer per bezoek en stopt vanzelf na 27 december,
+// zodat er na de kerst geen oude actie meer op de site staat.
+(function() {
+  var EINDE = new Date(2026, 11, 28, 0, 0, 0); // 28 december 00:00, de brunch is 26 en 27 december
+  var KEY = 'aroma_kerst_2026';
+  var popup = document.getElementById('kerst-popup');
+  if (!popup) return;
+  if (new Date() >= EINDE) return;
+
+  var gezien = false;
+  try { gezien = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
+  if (gezien) return;
+
+  var vorigeFocus = null;
+
+  function sluit() {
+    popup.classList.remove('visible');
+    popup.hidden = true;
+    document.body.style.overflow = '';
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    if (vorigeFocus && vorigeFocus.focus) vorigeFocus.focus();
+    document.removeEventListener('keydown', opToets);
+    document.dispatchEvent(new Event('aroma-kerst-gesloten'));
+  }
+
+  function opToets(e) {
+    if (e.key === 'Escape') { sluit(); return; }
+    if (e.key !== 'Tab') return;
+    // Focus binnen het venster houden zolang het open staat
+    var velden = popup.querySelectorAll('button, a[href]');
+    if (!velden.length) return;
+    var eerste = velden[0], laatste = velden[velden.length - 1];
+    if (e.shiftKey && document.activeElement === eerste) { e.preventDefault(); laatste.focus(); }
+    else if (!e.shiftKey && document.activeElement === laatste) { e.preventDefault(); eerste.focus(); }
+  }
+
+  function open() {
+    vorigeFocus = document.activeElement;
+    popup.hidden = false;
+    popup.classList.add('visible');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('kerst-close').focus();
+    document.addEventListener('keydown', opToets);
+  }
+
+  document.getElementById('kerst-close').addEventListener('click', sluit);
+  popup.addEventListener('click', function(e) { if (e.target === popup) sluit(); });
+  // De reserveer-link sluit het venster ook, anders blijft het open achter het mailprogramma
+  popup.querySelector('.kerst-body .btn').addEventListener('click', sluit);
+
+  setTimeout(open, 400);
+})();
+</script>
+
 <script src="project/assets/i18n.js"></script>
 </body>
 </html>
