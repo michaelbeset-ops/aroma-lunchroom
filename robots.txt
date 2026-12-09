@@ -1,0 +1,10 @@
+# https://www.aromalunchroom.com/
+User-agent: *
+Allow: /
+
+# Ontwerp-prototype en chattranscripten horen niet in zoekmachines
+Disallow: /project/
+Disallow: /chats/
+Disallow: /scan.html
+
+Sitemap: https://www.aromalunchroom.com/sitemap.xml
